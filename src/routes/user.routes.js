@@ -1,6 +1,13 @@
 import express from "express";
-import { registerUser } from "../controllers/user.controller.js";
-import {upload} from "../middlewares/multer.middleware.js";
+import {
+  registerUser,
+  loginUser,
+  logoutUser,
+  refreshAccessToken,
+} from "../controllers/user.controller.js";
+import { upload } from "../middlewares/multer.middleware.js";
+
+import { verifyJWT } from "../middlewares/auth.middleware.js";
 const Router = express.Router({ mergeParams: true });
 
 Router.route("/register").post(
@@ -10,4 +17,11 @@ Router.route("/register").post(
   ]),
   registerUser
 );
+
+Router.route("/login").post(loginUser);
+
+//secure routes
+
+Router.route("/logout").post(verifyJWT, logoutUser);
+Router.route("/refresh-token").post(refreshAccessToken);
 export default Router;
