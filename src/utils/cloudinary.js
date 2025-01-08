@@ -13,7 +13,24 @@ cloudinary.config({
         if(!localFilePath) return null;
         const response=await cloudinary.uploader.upload(localFilePath,{
             resource_type:'auto',
-            folder:'youtubebackend'
+            folder:'youtubebackend',
+            overwrite:true,
+        });
+        //file has been successfully uploaded
+        return response;
+    } catch (error) {
+      return null;
+    }finally{
+      fs.unlinkSync(localFilePath) ;
+    }
+  }
+  const updateOnCloudinary=async(localFilePath,public_id)=>{
+    try {
+        if(!localFilePath) return null;
+        const response=await cloudinary.uploader.upload(localFilePath,{
+            resource_type:'auto',
+            public_id:public_id,
+            overwrite:true,
         });
         //file has been successfully uploaded
         return response;
@@ -24,4 +41,4 @@ cloudinary.config({
     }
   }
 
-  export {uploadOnCloudinary};
+  export {uploadOnCloudinary,updateOnCloudinary};

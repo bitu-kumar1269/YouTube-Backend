@@ -25,11 +25,18 @@ const userSchema = new Schema(
       trim: true,
     },
     avatar: {
-      type: String,
-      required: [true, "Avatar is required"],
+      url: {
+        type: String,
+        required: [true, "Avatar URL is required"],
+      },
+      public_id: {
+        type: String,
+        required: [true, "Avatar public_id is required"],
+      },
     },
     coverImage: {
-      type: String,
+      url: String,
+      public_id: String,
     },
     watchHistory: [
       {
@@ -59,25 +66,25 @@ userSchema.methods.isPasswordCorrect = async function (password) {
 };
 
 userSchema.methods.generateAccessToken = function () {
-    const payload={
-        _id:this._id,
-        email:this.email,
-        username:this.username,
-        fullName:this.fullName,
-    };
-    return jwt.sign(payload,process.env.ACCESS_TOKEN_SECRET,{
-        expiresIn:process.env.ACCESS_TOKEN_EXPIRY
-    })
+  const payload = {
+    _id: this._id,
+    email: this.email,
+    username: this.username,
+    fullName: this.fullName,
+  };
+  return jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {
+    expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
+  });
 };
 userSchema.methods.generateRefreshToken = function () {
-    const payload={
-        _id:this._id,
-    };
-    return jwt.sign(payload,process.env.REFRESH_TOKEN_SECRET,{
-        expiresIn:process.env.REFRESH_TOKEN_EXPIRY
-    })
+  const payload = {
+    _id: this._id,
+  };
+  return jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, {
+    expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+  });
 };
 
 const User = mongoose.model("User", userSchema);
 
-export {User};
+export { User };
