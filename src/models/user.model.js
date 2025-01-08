@@ -50,7 +50,7 @@ const userSchema = new Schema(
 
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) next();
-  this.password = bcrypt.hash(this.password);
+  this.password = await bcrypt.hash(this.password,10);
   next();
 });
 
@@ -72,9 +72,6 @@ userSchema.methods.generateAccessToken = function () {
 userSchema.methods.generateRefreshToken = function () {
     const payload={
         _id:this._id,
-        email:this.email,
-        username:this.username,
-        fullName:this.fullName,
     };
     return jwt.sign(payload,process.env.REFRESH_TOKEN_SECRET,{
         expiresIn:process.env.REFRESH_TOKEN_EXPIRY
@@ -83,4 +80,4 @@ userSchema.methods.generateRefreshToken = function () {
 
 const User = mongoose.model("User", userSchema);
 
-export default User;
+export {User};
