@@ -9,6 +9,8 @@ import {
   updateUserCoverImage,
   updateUserFullName,
   changeCurrentPassword,
+  getUserChannelProfile,
+  getWatchHistory,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 
@@ -30,14 +32,16 @@ Router.route("/login").post(loginUser);
 Router.route("/logout").post(verifyJWT, logoutUser);
 Router.route("/refresh-token").post(refreshAccessToken);
 Router.route("/get-user").get(verifyJWT, getCurrentUser);
-Router.route("/change-password").post(verifyJWT,changeCurrentPassword);
-Router.route("/update-fullname").post(verifyJWT, updateUserFullName);
-Router.route("/update-avatar").post(
+Router.route("/change-password").patch(verifyJWT, changeCurrentPassword);
+Router.route("/update-fullname").patch(verifyJWT, updateUserFullName);
+Router.route("/update-avatar").patch(
   [verifyJWT, upload.single("avatar")],
   updateUserAvatar
 );
-Router.route("/update-cover-image").post(
+Router.route("/update-cover-image").patch(
   [verifyJWT, upload.single("coverImage")],
   updateUserCoverImage
 );
+Router.route("/channel/:username").get(verifyJWT, getUserChannelProfile);
+Router.route("/watch-history").get(verifyJWT, getWatchHistory);
 export default Router;

@@ -41,4 +41,22 @@ cloudinary.config({
     }
   }
 
-  export {uploadOnCloudinary,updateOnCloudinary};
+  const deleteOnCloudinary = async (public_id, resource_type="auto") => {
+    try {
+        // invalidate: to remove cached content
+        // resource_type: 'video'  //for video files
+        const options = { invalidate: true };
+
+        if (resource_type) {
+            options.resource_type = resource_type;
+        }
+
+        return await cloudinary.uploader.destroy(public_id, options)
+
+    } catch (err) {
+        console.log('> Failed to delete Image from Cloudinary:', err.message);
+        return null;
+    }
+}
+
+  export {uploadOnCloudinary,updateOnCloudinary,deleteOnCloudinary};

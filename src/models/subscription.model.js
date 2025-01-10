@@ -7,7 +7,7 @@ const subscriptionSchema=new Schema({
     },
     subscriber:{
         type:Schema.Types.ObjectId,//one who is subscribing
-        type:"User"
+        ref:"User"
     }
 },{timestamps:true});
 

@@ -8,6 +8,7 @@ import { uploadOnCloudinary, updateOnCloudinary } from "../utils/cloudinary.js";
 import { userSchemaValidate } from "../schemaValidation.js/userSchemaValidation.js";
 import fs from "fs";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 const generateAccessAndRefreshToken = async (userId) => {
   try {
@@ -37,7 +38,6 @@ const registerUser = asyncHandler(async (req, res) => {
   //return response
 
   const { username, email, fullName, password } = req.body;
-  console.log(req.body);
   const schemaError = userSchemaValidate(req.body);
   const avatarLocalPath = req.files?.avatar?.[0]?.path;
   const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
@@ -158,7 +158,8 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
   try {
-    const incomingRefreshToken =req.cookies?.refreshToken ||
+    const incomingRefreshToken =
+      req.cookies?.refreshToken ||
       req.body?.refreshToken ||
       req.header("Authorization").replace("Bearer", "");
     if (!incomingRefreshToken) throw new ApiError(401, "unauthorized request");
@@ -310,6 +311,109 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
       new ApiResponse(200, { user: user }, "coverImage updated successfully")
     );
 });
+const getUserChannelProfile = asyncHandler(async (req, res) => {
+  let { username } = req.params;
+  username = username?.trim();
+  if (!username) {
+    throw new ApiError(400, "username is missing");
+  }
+  const channel = await User.aggregate([
+    { $match: {username:username.toLowerCase()} },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "channel",
+        as: "subscribers",
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "subscriber",
+        as: "subscribedTo", //this tells that kis kis channel ko user subscribed kiya hai
+      },
+    },
+    {
+      $addFields: {
+        subscriberCount: { $size: "$subscribers" },
+        channelsSubscribedToCount: {
+          $size: "$subscribedTo",
+        },
+        isSubscribed: {
+          $cond: {
+            if: { $in: [req.user?._id, "$subscribers.subscriber"] }, //this check that kya login user channel ka subscriber hai
+            then: true,
+            else: false,
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        fullName: 1,
+        username: 1,
+        email: 1,
+        subscriberCount: 1,
+        channelsSubscribedToCount: 1,
+        isSubscribed: 1,
+        avatar: 1,
+        coverImage: 1,
+      },
+    },
+  ]);
+  console.log(channel);
+  if(channel?.length==0){
+    throw new ApiError(404,"Channel does not exists");
+  }
+  return res.status(200).json(new ApiResponse(200,channel[0],"user channel fetch successfully"))
+});
+
+const getWatchHistory=asyncHandler(async(req,res)=>{
+
+  //const userId=new mongoose.Types.ObjectId(req.user._id);
+  const userId=req.user._id;
+
+  const history=await User.aggregate([
+    {$match:{_id:userId}},
+    {
+      $lookup:{
+        from:"videos",
+        localField:"watchHistory",
+        foreignField:"_id",
+        as:"watchHistory",
+        pipeline:[
+          {
+            $lookup:{
+              from:"users",
+              localField:"owner",
+              foreignField:"_id",
+              as:"owner",
+              pipeline:[
+                {$project:{
+                  fullName:1,
+                  username:1,
+                  avatar:1,
+                  coverImage:1
+                }}
+              ]
+            }
+          },{
+            $addFields:{
+              owner:{
+                $first:"$owner"//overwite before owner is arr of 1 element
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]);
+
+  return res.status(200).json(new ApiResponse(200,history[0].watchHistory,"watch history fetched successfully"));
+})
+
 export {
   registerUser,
   loginUser,
@@ -320,4 +424,6 @@ export {
   updateUserFullName,
   updateUserCoverImage,
   updateUserAvatar,
+  getUserChannelProfile,
+  getWatchHistory
 };
