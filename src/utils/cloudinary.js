@@ -21,7 +21,7 @@ cloudinary.config({
     } catch (error) {
       return null;
     }finally{
-      fs.unlinkSync(localFilePath) ;
+      localFilePath &&  fs.unlinkSync(localFilePath) ;
     }
   }
   const updateOnCloudinary=async(localFilePath,public_id)=>{
@@ -37,7 +37,7 @@ cloudinary.config({
     } catch (error) {
       return null;
     }finally{
-      fs.unlinkSync(localFilePath) ;
+      localFilePath && fs.unlinkSync(localFilePath) ;
     }
   }
 
@@ -54,7 +54,7 @@ cloudinary.config({
         return await cloudinary.uploader.destroy(public_id, options)
 
     } catch (err) {
-        console.log('> Failed to delete Image from Cloudinary:', err.message);
+        console.log('Failed to delete Image from Cloudinary:', err.message);
         return null;
     }
 }

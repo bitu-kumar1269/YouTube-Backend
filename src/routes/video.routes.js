@@ -5,10 +5,11 @@ import {
   getVideoById,
   publishAVideo,
   togglePublishStatus,
+  updateVideo,
 } from "../controllers/video.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { isVideoOwner } from "../middlewares/video.middleware.js";
-
+import {upload} from "../middlewares/multer.middleware.js"
 const Router = express.Router({ mergeParams: true });
 
 Router.route("/")
@@ -21,7 +22,7 @@ Router.route("/")
           name: "videoFile",
           maxCount: 1,
         },
-        { name: "thumbnail", maxCount: 1 },
+        { name: "thumnail", maxCount: 1 },
       ]),
     ],
     publishAVideo
@@ -29,7 +30,7 @@ Router.route("/")
 Router.route("/:videoId")
   .get(getVideoById)
   .delete([verifyJWT, isVideoOwner], deleteVideo)
-  .patch([verifyJWT, isVideoOwner, upload.signal("thumbnail")]);
+  .patch([verifyJWT, isVideoOwner, upload.single("thumnail")],updateVideo);
 
 Router.route("/toggle/publish/:videoId").patch(
   [verifyJWT, isVideoOwner],

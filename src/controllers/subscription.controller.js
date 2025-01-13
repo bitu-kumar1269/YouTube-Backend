@@ -37,17 +37,19 @@ const toggleSubscription = asyncHandler(async (req, res) => {
   }
 });
 
-/*const getUserChannelSubscriber=asyncHandler(async(req,res)=>{
+// using populate method
+const getAllSubscriberDetailsOfChannel=asyncHandler(async(req,res)=>{
     const {channelId}=req.params;
     if(!isValidObjectId(channelId)){
         throw new ApiError(400,"Invalid channelId");
     }
     const subscriberdUser=await Subscription.find({channel:channelId}).populate({
         path:"subscriber",
-        select:"-password -refressToken -watchHistory -email"
-    });
+        select:"-password -refreshToken -watchHistory -email -__v",
+    }).select("-createdAt -updatedAt -__v -channel -_id");
     return res.status(200).json(new ApiResponse(200,subscriberdUser,"subscriber found successfully"));
-})*/
+})
+/*
 const getAllSubscriberDetailsOfChannel = asyncHandler(async (req, res) => {
   let { channelId } = req.params;
   if (!isValidObjectId(channelId)) {
@@ -65,7 +67,7 @@ const getAllSubscriberDetailsOfChannel = asyncHandler(async (req, res) => {
         from: "users",
         localField: "subscriber",
         foreignField: "_id",
-        as: "subscribers",
+        as: "subscriber",
         pipeline: [
           {
             $project: {
@@ -81,16 +83,17 @@ const getAllSubscriberDetailsOfChannel = asyncHandler(async (req, res) => {
     },
     {
       $project: {
-        subscribers: 1,
+        subscriber: 1,
         _id: 0,
       },
-    },{
-        $addFields: {
-          subscribers: {
-            $arrayElemAt: ["$subscribers", 0],
-          },
+    },
+    {
+      $addFields: {
+        subscriber: {
+          $arrayElemAt: ["$subscriber", 0],
         },
-      }
+      },
+    },
   ]);
   console.log(subscribedUser);
   return res
@@ -98,9 +101,9 @@ const getAllSubscriberDetailsOfChannel = asyncHandler(async (req, res) => {
     .json(
       new ApiResponse(200, subscribedUser, "subscriber found successfully")
     );
-});
+});*/
 
-const getAllSubscridedChannelDetailsofUser= asyncHandler(async (req, res) => {
+const getAllSubscridedChannelDetailsofUser = asyncHandler(async (req, res) => {
   let { subscriberId } = req.params;
   if (!isValidObjectId(subscriberId)) {
     throw new ApiError(400, "invalid subscriberId or  not exists");
