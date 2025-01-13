@@ -13,9 +13,48 @@ const getVideoComments=asyncHandler(async(req,res)=>{
         throw new ApiError(400,"invalid videoId provide");
     }
     videoId=new mongoose.Types.ObjectId(videoId);
-    const allComment=await Comment.aggregate({
-        $match:{video:videoId}
-    },{$skip:(page-1)*limit})
+    const allComment=await Comment.aggregate([
+        {
+          $match: {
+            video: videoId,
+          }
+        },
+        { $skip: (page-1)*limit },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "users",
+            localField: "owner",
+            foreignField: "_id",
+            as: "owner",
+            pipeline: [
+              {
+                $project: {
+                  fullName: 1,
+                  username: 1,
+                  coverImage: 1,
+                  avatar: 1
+                }
+              }
+            ]
+          }
+        },{$lookup: {
+          from: 'likes',
+          localField: "_id",
+          foreignField: "comment",
+          as: "totalLikes"
+        }},{
+          $addFields: {
+            owner: {$first:"$owner"},
+            totalLikes:{$size:"$totalLikes"}
+          }
+        },{$project: {
+          owner:1,
+          content:1,
+          totalLikes:1
+        }}
+      ]);
+      return res.status(200).json(new ApiResponse(200,allComment,"comment get successfully"));
 });
 
 const addComment=asyncHandler(async(req,res)=>{
